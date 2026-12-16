@@ -11,12 +11,13 @@
     <title>Steam Replay Studio</title>
     <meta
       name="description"
-      content="Turn a public Steam Replay into a custom PNG with hours, top games, platform shares and monthly playtime. Your stats stay in your browser."
+      content="Turn a public Steam Replay into a custom PNG with hours, top games, platform shares and monthly playtime. Build and export in your browser."
     />
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=6" />
     <link rel="stylesheet" href="story.css?v=4" />
-    <script type="module" src="app.mjs?v=4"></script>
+    <link rel="stylesheet" href="marathon.css" />
+    <script type="module" src="app.mjs?v=6"></script>
   </head>
   <body>
     <header>
@@ -51,24 +52,34 @@
           </div>
           <section id="import">
             <h2>Import your Replay</h2>
-            <div class="step">
-              <label for="link">Paste your Steam Replay URL</label>
+            <form id="replay-form" novalidate>
+              <label for="link">Public Steam Replay link</label>
               <div class="field">
                 <i data-icon="link"></i>
                 <input
                   id="link"
-                  type="url"
+                  type="text"
+                  inputmode="url"
+                  enterkeyhint="go"
                   placeholder="https://s.team/y26/..."
                   autocomplete="off"
+                  autocapitalize="off"
                   spellcheck="false"
+                  aria-describedby="link-error"
                 />
               </div>
               <div class="error" id="link-error" role="alert"></div>
-              <button class="minor" id="find">Where do I find this?</button>
-            </div>
-            <div class="step">
-              <h3>Get your Replay data</h3>
-              <p>Open the link in a new tab and copy all the JSON you see.</p>
+              <button class="minor" type="button" id="find">Where do I find this?</button>
+              <button type="submit" class="btn primary" id="load" hidden>
+                <i data-icon="sparkles"></i><span>Load Replay</span>
+              </button>
+            </form>
+            <details id="manual" open>
+              <summary>Import JSON manually</summary>
+              <p>
+                Open Steam’s data page and copy the full JSON response. If you already have it, skip this
+                step.
+              </p>
               <a
                 class="btn secondary"
                 id="api"
@@ -78,8 +89,6 @@
                 tabindex="0"
                 >Open Steam API<i data-icon="external"></i
               ></a>
-            </div>
-            <div class="step">
               <label for="json">Paste the JSON here</label>
               <textarea
                 id="json"
@@ -87,10 +96,14 @@
                 autocomplete="off"
                 spellcheck="false"
                 autocapitalize="off"
+                aria-describedby="data-error"
               ></textarea>
               <div class="error" id="data-error" role="alert"></div>
-            </div>
-            <button class="btn primary" id="generate"><i data-icon="sparkles"></i>Generate recap</button>
+              <button class="btn primary" id="generate">
+                <i data-icon="sparkles"></i><span>Generate recap</span>
+              </button>
+            </details>
+            <div role="status" id="import-status"></div>
           </section>
           <section id="custom" hidden>
             <h2>Customize your recap</h2>
@@ -116,7 +129,9 @@
             <button id="reset" class="minor"><i data-icon="reset"></i>Reset design</button>
           </section>
         </div>
-        <p class="secure"><i data-icon="lock"></i>Stats stay local. Game art loads from Steam.</p>
+        <p class="secure">
+          <i data-icon="lock"></i><span id="privacy">Stats stay local. Game art loads from Steam.</span>
+        </p>
       </aside>
       <section class="preview" aria-labelledby="preview-label">
         <div class="toolbar">
@@ -159,11 +174,18 @@
           and select the year. Set the Replay to Public if you’re comfortable sharing it. Choose Share
           and copy the short s.team link. The full Steam Store Replay URL works too.
         </li>
-        <li>
-          Paste the link here and select <strong>Open Steam API</strong>. Steam allows you to read public
-          Replays in a new tab. It blocks direct requests from this page.
+        <li id="automatic-help" hidden>
+          Paste your link and choose <strong>Load Replay</strong>. Cloudflare relays your Steam ID and
+          year to Steam and returns your public Replay. The app does not save the response.
         </li>
-        <li>
+        <li id="fallback-help" hidden>
+          Prefer to copy it yourself? Choose <strong>Import JSON manually</strong>, open the Steam API,
+          copy all the JSON, and select <strong>Generate recap</strong> after pasting it here.
+        </li>
+        <li id="manual-help">
+          Select <strong>Open Steam API</strong> to read the public Replay in a new tab.
+        </li>
+        <li id="copy-help">
           In the Steam tab, select all and copy. Use raw data view if your browser offers it. Paste the
           JSON here and select <strong>Generate recap</strong>. If you already have the JSON, you can
           skip the link.

@@ -1,4 +1,4 @@
-import { hours, number, share, monthNames } from './replay.mjs?v=4'
+import { hours, number, share, monthNames } from './replay.mjs?v=5'
 
 export const themes = [
   {

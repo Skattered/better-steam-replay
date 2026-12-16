@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "better-steam-replay",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "skatte.red/steamreplay", "zone_name": "skatte.red" },
+    { "pattern": "skatte.red/steamreplay/*", "zone_name": "skatte.red" }
+  ],
+  "observability": { "enabled": false },
+  "build": {
+    "command": "node scripts/build.mjs",
+    "watch_dir": ["docs", "worker"]
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/steamreplay", "/steamreplay/api/*"]
+  },
+  "ratelimits": [
+    { "name": "IMPORT_LIMIT", "namespace_id": "731509", "simple": { "limit": 15, "period": 60 } }
+  ]
+}

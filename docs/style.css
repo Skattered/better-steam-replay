@@ -185,34 +185,42 @@ legend {
   font-weight: 600;
   letter-spacing: -0.15px;
 }
-.step {
-  position: relative;
-  padding-left: 36px;
-  counter-increment: step;
-  margin-bottom: 24px;
+#load,
+#generate {
+  margin-top: 22px;
 }
-.step:before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 24px;
-  text-align: center;
-  line-height: 24px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #c7afff;
-  border-radius: 50%;
-  background: #322945;
+#manual {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
 }
-.step:not(:has(textarea)):after {
-  content: '';
-  position: absolute;
-  left: 11.5px;
-  width: 1px;
-  background: #363340;
-  top: 32px;
-  bottom: -16px;
+#manual summary {
+  font-size: 13px;
+  color: var(--muted);
+}
+#manual summary:hover {
+  color: white;
+}
+#manual label {
+  display: block;
+  margin-top: 20px;
+}
+#manual p,
+#import-status:not(:empty) {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 12px 0;
+}
+html:not([data-replay-api]) #manual summary {
+  display: none;
+}
+html:not([data-replay-api]) #manual {
+  padding-top: 0;
+}
+#load:disabled,
+#generate:disabled {
+  cursor: progress;
 }
 input:not([type='checkbox']),
 textarea,
@@ -271,12 +279,7 @@ input:not([type='checkbox'], #link):focus {
   font-weight: 500;
   margin-top: 9px;
 }
-.step p {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.55;
-  margin: 5px 0 12px;
-}
+
 .btn {
   height: 40px;
   border: 1px solid #3a3948;
@@ -588,9 +591,7 @@ li a {
   nav a {
     padding-left: 10px;
   }
-  .step {
-    margin-bottom: 20px;
-  }
+
   .panel h2 {
     margin-bottom: 20px;
     font-size: 22px;
@@ -626,9 +627,7 @@ li a {
   .tabs button {
     padding: 16px 0;
   }
-  .step {
-    padding-left: 32px;
-  }
+
   .toolbar .btn {
     gap: 5px;
     padding: 0 7px;
@@ -656,5 +655,16 @@ li a {
   }
   h1 {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 850px) {
+  .field #link,
+  #json,
+  #name {
+    font-size: 16px;
+  }
+  #manual summary {
+    padding-block: 4px;
   }
 }

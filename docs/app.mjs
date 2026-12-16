@@ -1,11 +1,13 @@
+import { loadReplay } from './import.mjs'
 import './icons.mjs'
-import { playStory } from './story.mjs?v=4'
-import { render, themes } from './card.mjs?v=4'
-import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=4'
+import { playStory } from './story.mjs?v=5'
+import { render, themes } from './card.mjs?v=5'
+import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=5'
 
 const $ = (id) => document.getElementById(id)
 const sample = {
   year: 2026,
+  playedIds: [1245620, 1086940, 1091500, 1145350, 413150],
   seconds: 1184 * 3600,
   gameCount: 47,
   achievements: 326,
@@ -194,40 +196,68 @@ async function resolveNames(games) {
   for (const game of games) game.name = names[game.id] || 'App ' + game.id
 }
 
-$('generate').onclick = async () => {
-  const expected = checkLink(!!$('link').value)
-  if ($('link').value && !expected) return $('link').focus()
-  let parsed
-  try {
-    parsed = parseReplay($('json').value, expected)
-  } catch (error) {
-    $('data-error').textContent = error.message
-    return $('json').focus()
-  }
+const endpoint = document.documentElement.dataset.replayApi
+const automatic = Boolean(endpoint)
+$('load').hidden = !automatic
+$('manual').open = !automatic
+$('automatic-help').hidden = $('fallback-help').hidden = !automatic
+$('manual-help').hidden = $('copy-help').hidden = automatic
+if (automatic) $('privacy').textContent = 'Public data via Cloudflare. No Replay saved.'
+
+let busy = false
+function setBusy(value, source) {
+  busy = value
+  $('generate').disabled = $('load').disabled = value
+  $('json').readOnly = $('link').readOnly = value
+  $('replay-form').setAttribute('aria-busy', value)
+  $('load').querySelector('span').textContent = value && source === 'link' ? 'Loading…' : 'Load Replay'
+  $('generate').querySelector('span').textContent =
+    value && source === 'json' ? 'Generating…' : 'Generate recap'
+  $('import-status').textContent = value ? 'Loading Replay…' : ''
+}
+
+async function importReplay(source) {
+  if (busy) return
+  const viaLink = source === 'link'
+  const expected = checkLink(viaLink || !!$('link').value)
+  if (!expected && (viaLink || $('link').value)) return $('link').focus()
   $('data-error').textContent = ''
-  $('generate').disabled = true
-  $('generate').lastChild.textContent = 'Loading game titles…'
-  $('json').readOnly = $('link').readOnly = true
   $('notice').textContent = ''
+  setBusy(true, source)
   try {
-    await resolveNames(parsed.games)
-  } catch {
-    for (const game of parsed.games) game.name = 'App ' + game.id
-    $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
+    const text = viaLink ? await loadReplay(endpoint, expected) : $('json').value
+    const parsed = parseReplay(text, expected)
+    $('import-status').textContent = 'Loading game titles…'
+    try {
+      await resolveNames(parsed.games)
+    } catch {
+      for (const game of parsed.games) game.name = 'App ' + game.id
+      $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
+    }
+    data = parsed
+    $('badge').textContent = 'Your data'
+    $('json').value = ''
+    $('titles').open = data.games.slice(0, 5).some((g) => g.name === 'App ' + g.id)
+    editors()
+    summary()
+    tab(true)
+    draw()
+  } catch (error) {
+    if (!viaLink) $('manual').open = true
+    $(viaLink ? 'link-error' : 'data-error').textContent = error.message
+    return
+  } finally {
+    setBusy(false, source)
   }
-  $('json').readOnly = $('link').readOnly = false
-  $('generate').disabled = false
-  $('generate').lastChild.textContent = 'Generate recap'
-  data = parsed
-  $('badge').textContent = 'Your data'
-  $('json').value = ''
-  $('titles').open = data.games.slice(0, 5).some((g) => g.name === 'App ' + g.id)
-  editors()
-  summary()
-  tab(true)
-  draw()
   await openStory()
 }
+
+$('replay-form').onsubmit = (event) => {
+  event.preventDefault()
+  if (automatic) importReplay('link')
+  else if (checkLink(true)) $('api').focus()
+}
+$('generate').onclick = () => importReplay('json')
 
 async function openStory() {
   await ready
