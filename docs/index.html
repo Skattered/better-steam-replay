@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' blob:"
+    />
+    <title>Steam Replay Studio</title>
+    <meta
+      name="description"
+      content="Turn a public Steam Replay into a custom PNG with hours, top games, platform shares and monthly playtime. Your stats stay in your browser."
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>
+          <img src="assets/mark.svg" alt="" width="37" height="30" />Steam Replay&nbsp;<span
+            >Studio</span
+          >
+        </h1>
+        <nav>
+          <button id="help"><i data-icon="help"></i>How it works</button>
+          <a
+            href="https://github.com/Skattered/better-steam-replay"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View on GitHub"
+            ><i data-icon="github"></i
+          ></a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <aside>
+        <div class="panel">
+          <div class="tabs">
+            <button id="import-tab" aria-pressed="true" aria-controls="import">
+              <i data-icon="file"></i>Import
+            </button>
+            <button id="custom-tab" aria-pressed="false" aria-controls="custom">
+              <i data-icon="sliders"></i>Customize
+            </button>
+          </div>
+          <section id="import">
+            <h2>Import your Replay</h2>
+            <div class="step">
+              <label for="link">Paste your Steam Replay URL</label>
+              <div class="field">
+                <i data-icon="link"></i>
+                <input
+                  id="link"
+                  type="url"
+                  placeholder="https://store.steampowered.com/replay/..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <div class="error" id="link-error" role="alert"></div>
+              <button class="minor" id="find">Where do I find this?</button>
+            </div>
+            <div class="step">
+              <h3>Get your Replay data</h3>
+              <p>Open the link in a new tab and copy all the JSON you see.</p>
+              <a
+                class="btn secondary"
+                id="api"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled="true"
+                tabindex="0"
+                >Open Steam API<i data-icon="external"></i
+              ></a>
+            </div>
+            <div class="step">
+              <label for="json">Paste the JSON here</label>
+              <textarea
+                id="json"
+                placeholder='{ "response": { "stats": { ... } } }'
+                autocomplete="off"
+                spellcheck="false"
+                autocapitalize="off"
+              ></textarea>
+              <div class="error" id="data-error" role="alert"></div>
+            </div>
+            <button class="btn primary" id="generate"><i data-icon="sparkles"></i>Generate recap</button>
+          </section>
+          <section id="custom" hidden>
+            <h2>Customize your recap</h2>
+            <label for="name">Display name <small>Optional</small></label>
+            <input id="name" placeholder="Your player name" maxlength="36" autocomplete="off" />
+            <fieldset>
+              <legend>Color theme</legend>
+              <div id="themes"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Show on card</legend>
+              <div class="options">
+                <label><input type="checkbox" id="games" checked /> Top games</label>
+                <label><input type="checkbox" id="platforms" checked /> Platforms</label>
+                <label><input type="checkbox" id="months" checked /> Monthly playtime</label>
+              </div>
+            </fieldset>
+            <details id="titles">
+              <summary>Edit game titles</summary>
+              <div id="editors"></div>
+            </details>
+            <button id="reset" class="minor"><i data-icon="reset"></i>Reset design</button>
+          </section>
+        </div>
+        <p class="secure"><i data-icon="lock"></i>Your data stays in this browser.</p>
+      </aside>
+      <section class="preview" aria-labelledby="preview-label">
+        <div class="toolbar">
+          <h2 id="preview-label">Preview</h2>
+          <span id="badge" role="status">Sample data</span>
+          <button id="expand" class="btn" aria-label="Enlarge preview" title="Enlarge preview">
+            <i data-icon="expand"></i>
+          </button>
+          <button class="btn" id="share" aria-label="Share PNG" title="Share PNG" hidden>
+            <i data-icon="share"></i>
+          </button>
+          <button class="btn" id="save"><i data-icon="download"></i>Download PNG</button>
+        </div>
+        <canvas
+          id="card"
+          width="1600"
+          height="1440"
+          aria-describedby="summary"
+          role="img"
+          aria-label="Steam Replay card"
+        ></canvas>
+        <div id="notice" role="status"></div>
+        <details class="stats">
+          <summary><i data-icon="chart"></i>View detailed stats</summary>
+          <div id="summary"></div>
+        </details>
+      </section>
+    </main>
+    <dialog id="instructions">
+      <form method="dialog">
+        <button aria-label="Close"><i data-icon="close"></i></button>
+      </form>
+      <h2>How it works</h2>
+      <ol>
+        <li>
+          Open
+          <a href="https://store.steampowered.com/replay/" target="_blank" rel="noopener noreferrer"
+            >Steam Replay ↗</a
+          >
+          and select the year. Set the Replay to Public if you’re comfortable sharing it. Choose Share
+          and copy the link with your Steam ID and year.
+        </li>
+        <li>
+          Paste the link here and select <strong>Open Steam API</strong>. Steam allows you to read public
+          Replays in a new tab. It blocks direct requests from this page.
+        </li>
+        <li>
+          In the Steam tab, select all and copy. Use raw data view if your browser offers it. Paste the
+          JSON here and select <strong>Generate recap</strong>. If you already have the JSON, you can
+          skip the link.
+        </li>
+        <li>
+          Customize the preview and download your PNG. Only the visible card is exported. Reload to clear
+          your data.
+        </li>
+      </ol>
+    </dialog>
+    <dialog id="zoom">
+      <form method="dialog">
+        <button aria-label="Close"><i data-icon="close"></i></button>
+      </form>
+      <img alt="Enlarged Steam Replay card" />
+    </dialog>
+  </body>
+</html>

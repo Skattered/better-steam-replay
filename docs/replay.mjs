@@ -1,0 +1,127 @@
+const steamBase = 76561197960265728n
+const api = 'https://api.steampowered.com/ISaleFeatureService/GetUserYearInReview/v1/'
+const badLink =
+  'Use the public link from Share on Steam Replay. It needs your 17-digit Steam ID and year.'
+
+export function replayLink(input) {
+  const text = input.trim()
+  let url
+  try {
+    url = new URL(text.startsWith('store.steampowered.com/') ? 'https://' + text : text)
+  } catch {
+    throw Error(badLink)
+  }
+  const match = /^\/(?:replay|yearinreview)\/(\d{17})(?:\/(\d{4}))?\/?$/i.exec(url.pathname)
+  if (
+    !match ||
+    url.hostname !== 'store.steampowered.com' ||
+    !['https:', 'http:'].includes(url.protocol)
+  ) {
+    throw Error(badLink)
+  }
+  const steamid = match[1]
+  const year = match[2] || url.searchParams.get('year')
+  const account = BigInt(steamid) - steamBase
+  if (account <= 0n || account > 4294967295n || !/^20\d\d$/.test(year) || Number(year) < 2022)
+    throw Error(badLink)
+  return {
+    year: Number(year),
+    account: Number(account),
+    href: api + '?' + new URLSearchParams({ steamid, year }),
+  }
+}
+
+function count(n) {
+  return Number.isSafeInteger(n) && n >= 0 ? n : null
+}
+function list(value) {
+  return Array.isArray(value) ? value : []
+}
+function gameCount(summary, details) {
+  const ids = new Set([...list(summary), ...list(details)].map((g) => count(g?.appid)).filter(Boolean))
+  return ids.size || null
+}
+
+const platformKeys = {
+  windows: 'Windows',
+  deck: 'Steam Deck',
+  macos: 'macOS',
+  linux: 'Linux',
+  steam_machine: 'Steam Machine',
+}
+
+export function parseReplay(text, expected) {
+  let json
+  try {
+    json = JSON.parse(text)
+  } catch {
+    throw Error('Paste the complete JSON from Steam, including the opening and closing braces.')
+  }
+  const stats = json?.response?.stats ?? json?.stats ?? json
+  const data = stats?.playtime_stats
+  const total = data?.total_stats
+  const year = count(stats?.year)
+  const seconds = count(total?.total_playtime_seconds)
+  if (!year || year < 2022 || year > 2099 || seconds === null) {
+    throw Error(
+      'No Replay playtime found. Check the year and make sure your Steam Replay is public, then reopen the link.',
+    )
+  }
+  if (
+    expected &&
+    (year !== expected.year ||
+      (stats.account_id != null && Number(stats.account_id) !== expected.account))
+  ) {
+    throw Error(
+      'This JSON belongs to a different account or year. Check your link or clear it to import the JSON alone.',
+    )
+  }
+  // Only the detailed games have exact times. The summary covers the full library.
+  const games = list(data.games)
+    .map((game) => ({
+      id: count(game?.appid),
+      seconds: count(game?.stats?.total_playtime_seconds),
+    }))
+    .filter((g) => g.id && g.seconds != null)
+    .sort((a, b) => b.seconds - a.seconds)
+
+  const months = Array(12).fill(null)
+  for (const entry of list(data.months)) {
+    const date = new Date(entry?.rtime_month * 1000)
+    const time = count(entry?.stats?.total_playtime_seconds)
+    if (date.getUTCFullYear() !== year || time === null) continue
+    months[date.getUTCMonth()] = {
+      seconds: time,
+      sessions: count(entry.stats.total_sessions),
+      games: gameCount(entry.game_summary, entry.appid),
+    }
+  }
+
+  // Steam's x100 fields are hundredths of a percent. VR and controllers
+  // describe input modes, so don't mix them into OS/device shares.
+  const platforms = Object.entries(platformKeys)
+    .map(([key, name]) => ({
+      name,
+      percent: count(total[key + '_playtime_percentagex100']) / 100,
+    }))
+    .filter((p) => p.percent > 0 && p.percent <= 100)
+    .sort((a, b) => b.percent - a.percent)
+
+  return {
+    year,
+    seconds,
+    games,
+    platforms,
+    months,
+    gameCount: gameCount(data.game_summary, data.games),
+    achievements: count(data.summary_stats?.total_achievements),
+    streak: count(data.playtime_streak?.longest_consecutive_days),
+    sessions: count(total.total_sessions),
+  }
+}
+
+export const number = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })
+export const hours = (s) => (s > 0 && s < 180 ? '<0.1' : number(s / 3600))
+export const share = (n) => (n < 0.1 ? '<0.1%' : number(n) + '%')
+export const monthNames =
+  'January February March April May June July August September October November December'.split(' ')
