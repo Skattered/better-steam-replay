@@ -54,8 +54,28 @@ test('preserves SteamID64 precision and only forwards the ID and year', () => {
     assert.deepEqual(replayLink(link), expected)
   }
 })
+test('decodes Steam Share links and the store redirect without following them', () => {
+  // Synthetic account 0x123abc exercises both numeric and letter hex digits.
+  const full = url.replace(id, String(76561197960265728n + 0x123abcn))
+  for (const link of [
+    'https://s.team/y26/cdfpqr?l=english\u00a0',
+    's.team/y26/cdfpqr/',
+    'https://store.steampowered.com/yearinreview/cdfpqr/2026/accountshortcode?l=english',
+  ]) {
+    assert.deepEqual(replayLink(link), replayLink(full))
+  }
+  assert.equal(replayLink('https://s.team/y25/wwwwwwww?year=2026').year, 2025)
+  assert.equal(replayLink('https://s.team/y25/wwwwwwww').account, 4294967295)
+  assert.equal(parseReplay(text, replayLink('https://s.team/y26/c')).year, 2026)
+})
 test('rejects invalid, private shortcut, and lookalike links', () => {
   for (const link of [
+    'https://s.team.example.com/y26/cdfpqr',
+    'https://s.team/y26/invalid',
+    'https://s.team/y21/cdfpqr',
+    'https://s.team/y26/ccccccccc',
+    'https://s.team/y26/b',
+    'https://s.team/p/cdfpqr',
     url.replace(id, 'my'),
     url.replace(id, '123'),
     url.replace('.com', '.com.example.com'),

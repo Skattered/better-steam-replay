@@ -6,7 +6,7 @@ Create a PNG from a public Steam Replay, or customize the included fictional sam
 
 ## Import a Replay
 
-1. Go to [Steam Replay](https://store.steampowered.com/replay/), pick a year, and copy the public share URL. It should contain the numeric Steam ID and the year. The editor supports both `/replay/<id>/<year>` and `/yearinreview/<id>/<year>`.
+1. Go to [Steam Replay](https://store.steampowered.com/replay/), pick a year, and copy the public link from Share. The editor decodes `s.team/y26/<code>` and other Replay years locally. It also accepts Steam’s intermediate `accountshortcode` URL and full Store links with `/replay/<id>/<year>` or `/yearinreview/<id>/<year>`.
 2. Paste the link and choose **Open Steam API**. Steam blocks direct cross-origin reads. The button opens Steam's public GetUserYearInReview endpoint in another tab.
 3. Select all and copy the JSON from that tab. Paste it into the editor and choose **Generate recap**. You can also paste the JSON by itself.
 4. Change the theme, enter an optional name, edit game labels, or hide sections. **Download PNG** saves the preview at 1600 pixels wide. Devices that support sharing files also get a native share button.

@@ -1,26 +1,49 @@
 const steamBase = 76561197960265728n
 const api = 'https://api.steampowered.com/ISaleFeatureService/GetUserYearInReview/v1/'
-const badLink =
-  'Use the public link from Share on Steam Replay. It needs your 17-digit Steam ID and year.'
+const badLink = 'Paste a Steam Replay share link like s.team/y26/… or the full Steam Store Replay URL.'
+
+// Steam encodes the 32-bit account ID with a custom hexadecimal alphabet.
+// Resolve it locally so short links need no cross-origin request.
+function decodeAccount(code) {
+  const alphabet = 'bcdfghjkmnpqrtvw'
+  let account = 0n
+  for (const char of code.toLowerCase()) {
+    const digit = alphabet.indexOf(char)
+    if (digit < 0) throw Error(badLink)
+    account = account * 16n + BigInt(digit)
+  }
+  return String(steamBase + account)
+}
 
 export function replayLink(input) {
   const text = input.trim()
   let url
   try {
-    url = new URL(text.startsWith('store.steampowered.com/') ? 'https://' + text : text)
+    url = new URL(/^(?:store\.steampowered\.com|s\.team)\//i.test(text) ? 'https://' + text : text)
   } catch {
     throw Error(badLink)
   }
-  const match = /^\/(?:replay|yearinreview)\/(\d{17})(?:\/(\d{4}))?\/?$/i.exec(url.pathname)
-  if (
-    !match ||
-    url.hostname !== 'store.steampowered.com' ||
-    !['https:', 'http:'].includes(url.protocol)
-  ) {
-    throw Error(badLink)
+  if (!['https:', 'http:'].includes(url.protocol)) throw Error(badLink)
+  let steamid, year
+  if (url.hostname === 's.team') {
+    const short = /^\/y(\d{2})\/([a-z]{1,8})\/?$/i.exec(url.pathname)
+    if (!short) throw Error(badLink)
+    year = '20' + short[1]
+    steamid = decodeAccount(short[2])
+  } else if (url.hostname === 'store.steampowered.com') {
+    const redirected = /^\/(?:replay|yearinreview)\/([a-z]{1,8})\/(\d{4})\/accountshortcode\/?$/i.exec(
+      url.pathname,
+    )
+    const full = /^\/(?:replay|yearinreview)\/(\d{17})(?:\/(\d{4}))?\/?$/i.exec(url.pathname)
+    if (redirected) {
+      steamid = decodeAccount(redirected[1])
+      year = redirected[2]
+    } else if (full) {
+      steamid = full[1]
+      year = full[2] || url.searchParams.get('year')
+    }
   }
-  const steamid = match[1]
-  const year = match[2] || url.searchParams.get('year')
+  if (!steamid) throw Error(badLink)
   const account = BigInt(steamid) - steamBase
   if (account <= 0n || account > 4294967295n || !/^20\d\d$/.test(year) || Number(year) < 2022)
     throw Error(badLink)
