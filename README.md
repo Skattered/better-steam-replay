@@ -30,5 +30,6 @@ Visit [http://127.0.0.1:8793/](http://127.0.0.1:8793/). The server only serves t
 - `docs/card.mjs` draws the preview and PNG on the same canvas. `docs/app.mjs` handles the controls, details, and local title lookup.
 - Steam supplies app IDs. The bundled compressed index contains game, demo and application names from [Austrum-lab/steam-appdb](https://github.com/Austrum-lab/steam-appdb). Refresh it manually with `node scripts/catalog.mjs` and commit the resulting file. Browsers load the same index regardless of the games played. Missing entries fall back to editable app IDs.
 - GitHub Pages publishes `/docs` from `main`. Push changes to that directory to deploy. No secrets, environment variables or backend services are used.
+- Pages caches each URL separately for up to ten minutes. When changing the importer, bump the `?v=` number together in `index.html`, `app.mjs`, and `card.mjs` so browsers fetch the new modules together.
 
 The sunset illustration was generated for this project. Inter and Jersey 10 are served locally under the SIL Open Font License. License files are in `docs/assets`. Steam Replay Studio is an independent tool unaffiliated with Valve.

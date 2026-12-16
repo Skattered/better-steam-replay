@@ -1,6 +1,6 @@
 import './icons.mjs'
-import { render, themes } from './card.mjs'
-import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs'
+import { render, themes } from './card.mjs?v=2'
+import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=2'
 
 const $ = (id) => document.getElementById(id)
 const sample = {
