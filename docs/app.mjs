@@ -1,6 +1,7 @@
 import './icons.mjs'
-import { render, themes } from './card.mjs?v=2'
-import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=2'
+import { playStory } from './story.mjs?v=4'
+import { render, themes } from './card.mjs?v=4'
+import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=4'
 
 const $ = (id) => document.getElementById(id)
 const sample = {
@@ -225,8 +226,14 @@ $('generate').onclick = async () => {
   summary()
   tab(true)
   draw()
-  if (matchMedia('(max-width:850px)').matches) $('preview-label').scrollIntoView({ block: 'start' })
+  await openStory()
 }
+
+async function openStory() {
+  await ready
+  if (!document.querySelector('dialog[open]')) playStory(data, card)
+}
+$('play-story').onclick = openStory
 
 async function png() {
   await ready

@@ -89,10 +89,13 @@ test('uses exact seconds and counts the full summary instead of the top games li
   const data = parseReplay(text, replayLink(url))
   assert.equal(data.seconds, 7201)
   assert.equal(data.gameCount, 4)
-  assert.deepEqual(data.games, [
-    { id: 2, seconds: 5000 },
-    { id: 1, seconds: 1100 },
-  ])
+  assert.deepEqual(
+    data.games.map(({ id, seconds }) => ({ id, seconds })),
+    [
+      { id: 2, seconds: 5000 },
+      { id: 1, seconds: 1100 },
+    ],
+  )
   assert.equal(data.achievements, 0)
   assert.equal(data.streak, 2)
   assert.equal(data.sessions, 8)

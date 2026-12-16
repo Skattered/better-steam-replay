@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' blob:"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' blob: https://shared.fastly.steamstatic.com"
     />
     <title>Steam Replay Studio</title>
     <meta
@@ -15,7 +15,8 @@
     />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
-    <script type="module" src="app.mjs?v=2"></script>
+    <link rel="stylesheet" href="story.css?v=4" />
+    <script type="module" src="app.mjs?v=4"></script>
   </head>
   <body>
     <header>
@@ -93,6 +94,7 @@
           </section>
           <section id="custom" hidden>
             <h2>Customize your recap</h2>
+            <button class="btn secondary" id="play-story">▶ Play recap</button>
             <label for="name">Display name <small>Optional</small></label>
             <input id="name" placeholder="Your player name" maxlength="36" autocomplete="off" />
             <fieldset>
@@ -114,7 +116,7 @@
             <button id="reset" class="minor"><i data-icon="reset"></i>Reset design</button>
           </section>
         </div>
-        <p class="secure"><i data-icon="lock"></i>Your data stays in this browser.</p>
+        <p class="secure"><i data-icon="lock"></i>Stats stay local. Game art loads from Steam.</p>
       </aside>
       <section class="preview" aria-labelledby="preview-label">
         <div class="toolbar">
@@ -167,8 +169,8 @@
           skip the link.
         </li>
         <li>
-          Customize the preview and download your PNG. Only the visible card is exported. Reload to clear
-          your data.
+          Customize the preview and download your PNG. The story requests game art from Steam by app ID.
+          Only the visible card is exported. Reload to clear your data.
         </li>
       </ol>
     </dialog>

@@ -9,9 +9,9 @@ Create a PNG from a public Steam Replay, or customize the included fictional sam
 1. Go to [Steam Replay](https://store.steampowered.com/replay/), pick a year, and copy the public link from Share. The editor decodes `s.team/y26/<code>` and other Replay years locally. It also accepts Steam’s intermediate `accountshortcode` URL and full Store links with `/replay/<id>/<year>` or `/yearinreview/<id>/<year>`.
 2. Paste the link and choose **Open Steam API**. Steam blocks direct cross-origin reads. The button opens Steam's public GetUserYearInReview endpoint in another tab.
 3. Select all and copy the JSON from that tab. Paste it into the editor and choose **Generate recap**. You can also paste the JSON by itself.
-4. Change the theme, enter an optional name, edit game labels, or hide sections. **Download PNG** saves the preview at 1600 pixels wide. Devices that support sharing files also get a native share button.
+4. Scroll through the story or choose **Skip to card**. Change the theme, enter an optional name, edit game labels, or hide sections. **Download PNG** saves the preview at 1600 pixels wide. Devices that support sharing files also get a native share button.
 
-The app requests only static files from this site. The external Steam link sends the Steam ID and year to Steam when opened. The pasted data stays in memory and the app does not write to browser storage. Reload to clear it. The PNG includes the visible stats and optional name, without the original JSON or account ID.
+The story loads library artwork for up to five titles directly from Steam’s image CDN by app ID. Those image requests omit credentials and the page referrer. If artwork is missing, the story still works. The external Steam link sends the Steam ID and year to Steam when opened. The pasted data stays in memory and the app does not write to browser storage. Reload to clear it. The PNG includes the visible stats and optional name, without the original JSON or account ID.
 
 ## Run locally
 

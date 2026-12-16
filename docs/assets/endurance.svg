@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 34" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#fff5d5" d="M0 0h6v6H0z"/><path fill="#251334" d="M0 0h3v3H0zm3 3h3v3H3z"/></pattern>
+    <g id="wheel">
+      <path fill="#100f27" d="M4 0h7v2h2v2h2v7h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2z"/>
+      <path fill="#9d86ca" d="M5 3h5v2h2v5h-2v2H5v-2H3V5h2z"/>
+      <path fill="#423468" d="M6 5h3v1h1v3H9v1H6V9H5V6h1z"/>
+      <path fill="#ffe996" d="M7 6h2v2H7z"/>
+    </g>
+  </defs>
+  <path fill="#825dc4" d="M0 30h140v1H0zM12 32h41v1H12zm67 0h47v1H79z"/>
+  <path fill="#ff945a" d="M6 17h23v1H6zM0 21h20v2H0zm20 4h9v1h-9z"/>
+  <path fill="#ffe6bf" d="M117 2h2v28h-2z"/>
+  <path fill="url(#grid)" d="M119 3h9v1h9v12h-9v-1h-9z"/>
+  <path fill="#ae204e" d="M27 8h13v4h-4v4h9v-2h10v-2h7V9h15v3h6v3h7v2h10v2h6v2h4v5H29v-6h-3v-4h6v-4h-5z"/>
+  <path fill="#ff534a" d="M26 7h14v3H26zm5 9h16v-2h9v-2h6V9h14v2h5v3h4v2h10v2h9v2h4v3H30z"/>
+  <path fill="#ffbf85" d="M27 7h12v1H27zm8 9h11v1H35zm25-5h3V9h13v1H64v2h-4zm35 6h5v1h-5z"/>
+  <path fill="#1b173f" d="M59 16v-2h4v-2h4v-1h9v2h4v2h3v1zm-7 4h14v2H52zm21 5h7v-3h5v4H73zm-45 1h84v2H28z"/>
+  <path fill="#64d6eb" d="M70 11h5v2h4v2h-4v-1h-5z"/>
+  <path fill="#fff1cf" d="M67 17h9v7h-9zm33 2h5v2h-5zm-72 0h5v2h-5z"/>
+  <path fill="#c9364c" d="M70 18h3v1h-1v4h-1v-4h-1z"/>
+  <path fill="#ffc076" d="M110 21h5v1h-5z"/>
+  <use href="#wheel" x="35" y="15"/><use href="#wheel" x="84" y="15"/>
+</svg>
