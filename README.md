@@ -10,7 +10,15 @@ Turn a public Steam Replay into an interactive year in review and a customizable
 
 Only the Steam ID and year are sent to the same-origin Worker in a POST body. The Worker requests a single public Steam endpoint, streams the response back with caching disabled, and has no database or app-level logs. Automatic import is limited to 15 requests per minute per IP per Cloudflare location. Manual JSON is processed entirely in the browser.
 
-The story loads top game banners and comparison covers directly from Steam’s image CDN by app ID. Those image requests omit credentials and the page referrer. If artwork is missing, the story still works. The external Steam link sends the Steam ID and year to Steam when opened. The pasted data stays in memory and the app does not write to browser storage. Reload to clear it. The PNG includes the visible stats and optional name, without the original JSON or account ID.
+The story loads game artwork directly from Steam’s image CDN by app ID. The mosaic can request art for every title. It waits until you open that chapter and limits concurrent requests. Those image requests omit credentials and the page referrer. If artwork is missing, the story still works. The external Steam link sends the Steam ID and year to Steam when opened. The pasted data stays in memory and the app does not write to browser storage. Reload to clear it. The PNG includes the visible stats and optional name, without the original JSON or account ID.
+
+## Explore the year
+
+Use the chapter picker next to **Steam Replay** to jump through the story. The race shows cumulative standings through each reported month. Pause it or scrub to a month. The monthly calendar shows each month’s top game. On the flow charts, select a month or highlight a band. The mosaic sizes tiles by seconds played. Select one for details and use **Download mosaic** for a separate PNG. Missing art uses a label, and demos may use artwork from a uniquely matching base title.
+
+The story checks monthly totals against annual playtime before reconstructing exact time for additional titles. It skips the race, comeback and mosaic when coverage is incomplete. The photo finish compares adjacent ranks in the top 20 with at least an hour played and at most a 10% gap. The play style is a playful label based on first plays, short playtimes and return patterns. Demo time counts individually flagged titles.
+
+The genre chart assigns a single approximate category per game so playtime only counts once. The optional offline lookup uses the [FronkonGames Steam Games Dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) and selected Steam tags. Unknown titles have a separate band. The games view uses actual monthly seconds. The platform chart uses Steam’s monthly percentages. To refresh the genre and artwork indexes, run `python3 scripts/genres.py /path/to/games.csv` with the catalog CSV. See the [source notice](docs/assets/genres-license.txt).
 
 ## Main story marathon
 

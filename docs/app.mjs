@@ -1,8 +1,9 @@
+import { lookup } from './catalog.mjs'
 import { loadReplay } from './import.mjs'
 import './icons.mjs'
-import { playStory } from './story.mjs?v=5'
-import { render, themes } from './card.mjs?v=5'
-import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=5'
+import { playStory } from './story.mjs?v=7'
+import { render, themes } from './card.mjs?v=7'
+import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=7'
 
 const $ = (id) => document.getElementById(id)
 const sample = {
@@ -184,16 +185,38 @@ $('json').oninput = () => {
   $('data-error').textContent = ''
 }
 
-async function resolveNames(games) {
+async function resolveNames(replay) {
+  const games = [...replay.library.games, ...replay.games]
   if (!games.length) return
-  const response = await fetch('assets/titles.json.gz')
-  if (!response.ok) throw Error('Catalog unavailable')
-  // Some static hosts add Content-Encoding for compressed files.
-  const blob = await response.blob()
-  const compressed = new Uint8Array(await blob.slice(0, 1).arrayBuffer())[0] === 31
-  const stream = compressed ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream()
-  const names = await new Response(stream).json()
-  for (const game of games) game.name = names[game.id] || 'App ' + game.id
+  const [names, genres] = await Promise.all([
+    lookup('titles').catch(() => null),
+    lookup('genres').catch(() => ({})),
+  ])
+  for (const game of games) {
+    game.name = names?.[game.id] || 'App ' + game.id
+    game.genre = genres[game.id]
+  }
+  // Some demos have no library image. Only borrow the parent game's art
+  // when its name has one unambiguous match in the local catalog.
+  const parents = new Map()
+  const parentName = (game) =>
+    game.name
+      .replace(/\s+(?:[-–—:]\s*)?(?:demo|playtest)$/i, '')
+      .trim()
+      .toLowerCase()
+  const demos = replay.library.games.filter((g) => g.demo && parentName(g) !== g.name.toLowerCase())
+  for (const g of demos) parents.set(parentName(g), null)
+  if (names && parents.size) {
+    for (const id in names) {
+      const name = names[id].toLowerCase()
+      if (parents.has(name)) parents.set(name, parents.get(name) === null ? Number(id) : false)
+    }
+    for (const g of demos) g.artId = parents.get(parentName(g)) || g.id
+    const artById = new Map(demos.map((g) => [g.id, g.artId]))
+    for (const g of replay.games) g.artId = artById.get(g.id)
+  }
+  if (!names)
+    $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
 }
 
 const endpoint = document.documentElement.dataset.replayApi
@@ -228,12 +251,7 @@ async function importReplay(source) {
     const text = viaLink ? await loadReplay(endpoint, expected) : $('json').value
     const parsed = parseReplay(text, expected)
     $('import-status').textContent = 'Loading game titles…'
-    try {
-      await resolveNames(parsed.games)
-    } catch {
-      for (const game of parsed.games) game.name = 'App ' + game.id
-      $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
-    }
+    await resolveNames(parsed)
     data = parsed
     $('badge').textContent = 'Your data'
     $('json').value = ''

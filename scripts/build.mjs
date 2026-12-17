@@ -17,6 +17,9 @@ for (const name of [
   'inter-OFL.txt',
   'jersey10-OFL.txt',
   'titles.json.gz',
+  'genres.json.gz',
+  'headers.json.gz',
+  'genres-license.txt',
 ]) {
   files.push('assets/' + name)
 }

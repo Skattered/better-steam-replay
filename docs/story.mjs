@@ -1,37 +1,22 @@
+import { analyze } from './insights.mjs'
+import { addProfile, addFinish, addWinners, addObsession, addComeback } from './discoveries.mjs'
+import { addFlow, addRace } from './charts.mjs'
+import { addMosaic } from './mosaic.mjs'
 import { wheelNavigation } from './wheel.mjs'
 import { marathon } from './marathon.mjs'
 import { autoFrame } from './framing.mjs'
 import { duration, gameMoments, streakDetails } from './moments.mjs'
-import { monthNames, number, share } from './replay.mjs?v=5'
-import { sprite } from './card.mjs?v=5'
+import { monthNames, number, share } from './replay.mjs?v=7'
+import { sprite } from './card.mjs?v=7'
 import { nightSky } from './sky.mjs'
 
-function node(tag, cls, ...children) {
-  const el = document.createElement(tag)
-  el.className = cls
-  el.append(...children)
-  return el
-}
-const div = (cls, ...children) => node('div', cls, ...children)
-const caption = (text) => node('p', 'story-kicker', text)
-const title = (text) => node('h2', 'story-title', text)
-const line = (text) => node('p', 'story-copy', text)
-function button(cls, text, fn) {
-  const b = node('button', cls, text)
-  b.type = 'button'
-  b.onclick = fn
-  return b
-}
+import { node, div, caption, title, line, button, stagger, loadArtwork } from './story-ui.mjs'
 function token(key, color) {
   const canvas = node('canvas', 'story-token')
   canvas.width = canvas.height = 64
   sprite(canvas.getContext('2d'), key, 32, 32, color, 4)
   canvas.setAttribute('aria-hidden', 'true')
   return canvas
-}
-const stagger = (el, i) => {
-  el.style.setProperty('--i', i)
-  return el
 }
 function monthChart(months) {
   const peak = Math.max(...months.map((m) => m?.seconds ?? 0))
@@ -96,7 +81,8 @@ function artwork(game, cls, framing) {
     framing.loaded(image)
     image.classList.add('loaded')
   }
-  const base = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' + game.id + '/'
+  const base =
+    'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/' + (game.artId ?? game.id) + '/'
   const alternatives = ['library_600x900.jpg', 'header.jpg']
   image.onerror = () => {
     if (alternatives.length && image.isConnected) image.src = base + alternatives.shift()
@@ -240,7 +226,7 @@ function addAchievements(page, data) {
   )
 }
 
-function chapters(data, card, finish, go, framing, backlog) {
+function chapters(data, card, finish, go, framing, backlog, reduced) {
   const pages = []
   function page(label, kind, ...children) {
     const section = node('section', 'story-page ' + kind, div('story-content', ...children))
@@ -278,9 +264,21 @@ function chapters(data, card, finish, go, framing, backlog) {
   } else {
     page('Playtime', 'story-time', token('clock', '#93edff'), heading)
   }
+  const highlights = data.library && analyze(data.library)
+  if (highlights) addProfile(page, highlights)
   if (data.games.length) addGames(page, data, go, framing)
+  if (highlights) {
+    addFinish(page, highlights)
+    addRace(page, data.library, reduced)
+  }
   if (data.months.some((m) => m?.seconds)) page('Months', 'story-calendar', ...monthChart(data.months))
 
+  if (highlights) {
+    addWinners(page, highlights)
+    addObsession(page, highlights)
+    addFlow(page, data.library)
+    addComeback(page, highlights)
+  }
   if (data.platforms.length) {
     const lead = data.platforms[0]
     const sessions = data.devices?.find((d) => d.name === lead.name)?.sessions
@@ -311,9 +309,11 @@ function chapters(data, card, finish, go, framing, backlog) {
       div('story-platforms', ...rows),
     )
   }
+  if (data.library) addFlow(page, data.library, true)
   if (data.streak) addStreak(page, data)
   if (data.achievements) addAchievements(page, data)
 
+  if (data.library) addMosaic(page, data)
   const recap = node('canvas', 'story-recap')
   recap.width = card.width
   recap.height = card.height
@@ -349,7 +349,8 @@ function bindGestures(dialog, wheel, step) {
   dialog.addEventListener(
     'touchstart',
     (event) => {
-      start = event.touches.length === 1 && !event.target.closest('input') ? event.touches[0] : null
+      start =
+        event.touches.length === 1 && !event.target.closest('input, select') ? event.touches[0] : null
     },
     { passive: true },
   )
@@ -380,7 +381,7 @@ export function playStory(data, card) {
   track.tabIndex = 0
   const framing = autoFrame()
   const backlog = marathon(data, reduced)
-  const pages = chapters(data, card, finish, go, framing, backlog)
+  const pages = chapters(data, card, finish, go, framing, backlog, reduced)
   track.append(...pages)
   const last = pages.length - 1
   let active = -1,
@@ -394,11 +395,15 @@ export function playStory(data, card) {
   const brand = node('img', '')
   brand.src = 'assets/mark.svg'
   brand.alt = ''
+  const jump = node('select', '')
+  jump.setAttribute('aria-label', 'Jump to a chapter')
+  pages.forEach((p, i) => jump.add(new Option(i + 1 + ' · ' + p.getAttribute('aria-label'), i)))
+  jump.onchange = () => go(Number(jump.value))
   const skip = button('story-skip', 'Skip to card →', finish)
   const next = button('story-next', '', () => go(active === last ? 0 : active + 1))
   const hud = div(
     'story-hud',
-    div('story-brand', brand, 'Steam Replay'),
+    div('story-jump', div('story-brand', brand, 'Steam Replay'), jump),
     div('story-steps', ...steps),
     skip,
   )
@@ -425,7 +430,9 @@ export function playStory(data, card) {
     if (!fromWheel) wheel.cancel()
     const target = Math.max(0, Math.min(last, index))
     if (closing || target === active) return false
+    pages[active]?.leave?.()
     active = target
+    jump.value = String(active)
     sky.chapter(active / last)
     dialog.style.setProperty('--night', active === 0 ? 0 : active === last ? 0.64 : 1)
     pages.forEach((page, i) => {
@@ -435,6 +442,8 @@ export function playStory(data, card) {
       else steps[i].removeAttribute('aria-current')
       steps[i].classList.toggle('past', i < active)
     })
+    loadArtwork(pages[active])
+    pages[active].enter?.()
     dialog.dataset.chapter = pages[active].classList[1]
     backlog?.active(pages[active].classList.contains('story-backlog'))
     skip.textContent = active === last ? 'Open editor →' : 'Skip to card →'
@@ -458,6 +467,7 @@ export function playStory(data, card) {
   }
   dialog.onclose = () => {
     wheel.cancel()
+    pages[active]?.leave?.()
     sky.stop()
     framing.stop()
     backlog?.stop()
@@ -468,7 +478,7 @@ export function playStory(data, card) {
       document.getElementById('preview-label').scrollIntoView({ block: 'start' })
   }
   dialog.onkeydown = (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input')) return
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input, select')) return
     const keys = {
       ArrowDown: active + 1,
       ArrowUp: active - 1,

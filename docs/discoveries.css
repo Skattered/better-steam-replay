@@ -1,0 +1,753 @@
+/* A chapter picker gives the longer story a keyboard and touch shortcut. */
+.story .story-steps {
+  gap: clamp(2px, 0.3vw, 5px);
+}
+.story .story-step {
+  min-width: 0;
+}
+.story-jump {
+  pointer-events: auto;
+  position: relative;
+  justify-self: start;
+}
+.story-jump .story-brand::after {
+  content: '▾';
+  color: #cebaff;
+}
+.story-jump select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.story-jump:focus-within {
+  outline: 2px solid #ccaaff;
+  outline-offset: 6px;
+  border-radius: 3px;
+}
+.story-page.arrived :is(input, .quilt) {
+  pointer-events: auto;
+}
+.story[data-chapter='discovery'] {
+  --accent: #ffd28a;
+}
+.discovery {
+  padding: 86px 5vw 72px;
+}
+.discovery .story-content {
+  max-width: 960px;
+  margin: auto;
+}
+.discovery .story-title {
+  font-size: min(12vw, 12vh, 128px);
+  margin: 9px 0 0;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.discovery .story-copy,
+.flow-note {
+  font-size: clamp(14px, 1.45vw, 20px);
+  line-height: 1.35;
+  margin: 2vh auto 0;
+  text-wrap: balance;
+}
+.discovery .story-copy {
+  max-width: min(92%, 740px);
+}
+.discovery .feature-name {
+  font-size: clamp(20px, 3vw, 42px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.discovery-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.story .discovery-action {
+  border-radius: 9px;
+  border: 1px solid #ffffff3b;
+  background: #211c3c;
+  padding: 11px 18px;
+  font-size: 14px;
+  justify-content: center;
+  color: #fff9ef;
+}
+.story .discovery-action:hover,
+.story .discovery-action[aria-pressed='true'] {
+  background: var(--accent);
+  color: #180e32;
+}
+
+/* Play style */
+.profile {
+  --accent: #91edda;
+}
+.traits {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 16px);
+  flex-wrap: wrap;
+  width: min(670px, 100%);
+  margin: 4vh auto;
+}
+.trait {
+  flex: 0 0 30%;
+  padding: 2.3vh 0;
+  color: #dfd6f7;
+  font-size: clamp(12px, 1.3vw, 17px);
+  line-height: 1.35;
+}
+.trait strong {
+  display: block;
+  color: var(--accent);
+  font:
+    400 min(8vw, 9vh, 74px)/1 Jersey,
+    monospace;
+}
+.trait:nth-child(2n) {
+  --accent: #fbaa85;
+}
+.trait:nth-child(3n) {
+  --accent: #c2a7ff;
+}
+.arrived .trait,
+.arrived .winner {
+  animation: story-fade 0.32s ease-out calc(0.23s + var(--i) * 0.075s) both;
+}
+
+/* Side by side comparison */
+.duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2vw;
+  margin: 4vh auto 0;
+  max-width: 890px;
+}
+.competitor,
+.winner,
+.comeback-art,
+.obsession-shot {
+  position: relative;
+  isolation: isolate;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(125deg, #633573, #132d55);
+}
+.competitor::before,
+.winner:before,
+.comeback-art:before,
+.obsession-shot:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 0%, #0a092061 40%, #08071ef7 98%);
+}
+.competitor img,
+.winner img,
+.comeback-art img,
+.obsession-shot img {
+  z-index: -2;
+}
+.competitor {
+  min-height: min(35vh, 300px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(12px, 2vw, 26px);
+  text-align: left;
+}
+.competitor strong {
+  margin-top: auto;
+  font-size: clamp(15px, 2vw, 25px);
+  text-shadow: 0 2px 5px black;
+  overflow-wrap: anywhere;
+}
+.medal,
+.winner-month {
+  background: #17132be8;
+  padding: 3px 9px;
+  color: var(--accent);
+  border-radius: 5px;
+  font:
+    400 26px Jersey,
+    monospace;
+}
+.timecode {
+  font:
+    400 min(5.8vw, 6.2vh, 58px)/1 Jersey,
+    monospace;
+  margin-top: 8px;
+  color: var(--accent);
+}
+.competitor:last-child {
+  --accent: #b99aff;
+}
+
+/* Calendar */
+.monthly-winners .story-title,
+.flow .story-title {
+  font-size: min(10vw, 10vh, 103px);
+}
+.winners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: min(1.2vw, 12px);
+  margin: 2.8vh auto 0;
+}
+.story .winner {
+  position: relative;
+  inset: auto;
+  flex-direction: column;
+  align-items: start;
+  height: min(15vh, 155px);
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(125deg, #633573, #132d55);
+  text-align: left;
+}
+.story .winner.missing {
+  background: #ffffff0b;
+  color: #b1a5c9;
+}
+.winner-month {
+  font-size: 19px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+.winner strong {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-shadow: 0 2px 7px black;
+  font-size: clamp(12px, 1.2vw, 17px);
+}
+.winner-time {
+  color: #d7d0ef;
+  font-size: 12px;
+}
+.story .winner:hover,
+.story .winner[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.monthly-winners .story-copy,
+.flow .story-copy,
+.mosaic .story-copy {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.comeback-art,
+.obsession-shot {
+  width: min(100%, 650px);
+  height: min(27vh, 275px);
+  margin: 3vh auto 2vh;
+  display: grid;
+  place-items: center;
+}
+.comeback-art .feature-name {
+  align-self: end;
+  padding: 14px;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.comeback-timeline {
+  display: flex;
+  justify-content: center;
+  gap: min(1vw, 12px);
+  margin: 3vh auto;
+  width: min(100%, 600px);
+}
+.comeback-timeline div {
+  flex: 1;
+  display: grid;
+  gap: 9px;
+  font-weight: 600;
+  color: #c5c0db;
+  font-size: 13px;
+}
+.comeback-timeline span {
+  height: 20px;
+  background: #ffffff1e;
+  border-radius: 4px;
+}
+.comeback-timeline .bookend span {
+  background: #ffab7c;
+  box-shadow: 0 0 15px #ff966360;
+}
+.comeback-timeline .played span {
+  background: #bfa5ff;
+}
+.arrived .comeback-timeline span {
+  animation: story-fade 0.26s calc(0.25s + var(--i) * 0.08s) both;
+}
+.obsession-shot {
+  justify-content: end;
+  padding-right: 5%;
+}
+.obsession-shot:before {
+  background: linear-gradient(90deg, #100b2708, #0c0927bb);
+}
+.obsession-ring {
+  display: grid;
+  place-items: center;
+  width: min(21vh, 35vw, 182px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--percent), #ffffff35 0);
+}
+.obsession-ring span {
+  background: #150f2a;
+  color: white;
+  font:
+    400 min(6vh, 10vw, 50px) Jersey,
+    monospace;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+/* Animated cumulative standings */
+.race {
+  --accent: #8ee8d6;
+}
+.race-track {
+  height: min(calc(var(--count) * 8.6vh), 405px);
+  margin: 3vh auto;
+  width: min(100%, 795px);
+  position: relative;
+  overflow: hidden;
+}
+.race-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% / var(--count));
+  transform: translateY(calc(var(--place) * 100%));
+  display: grid;
+  grid-template-columns: min(14vw, 116px) minmax(0, 1fr) min(16vw, 110px);
+  gap: min(2vw, 18px);
+  align-items: center;
+  opacity: 0;
+  transition:
+    transform 0.6s ease,
+    opacity 0.4s;
+}
+.race-row.ranked {
+  opacity: 1;
+}
+.race-row img {
+  position: static;
+  grid-column: 1;
+  grid-row: 1;
+  height: 74%;
+  min-height: 0;
+  border-radius: 6px;
+}
+.race-info {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 0.9vh;
+  min-width: 0;
+}
+.race-info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: clamp(14px, 1.6vw, 22px);
+  font-weight: 650;
+}
+.race-row strong {
+  text-align: right;
+  color: #fff5d2;
+  font-size: clamp(12px, 1.5vw, 20px);
+  font-variant-numeric: tabular-nums;
+}
+.race-bar {
+  height: min(1.7vh, 15px);
+  min-width: 3px;
+  transition: width 0.75s ease;
+  border-radius: 0 5px 5px 0;
+}
+.race-controls {
+  display: flex;
+  gap: min(1.8vw, 17px);
+  align-items: center;
+  margin: auto;
+  width: min(100%, 610px);
+  font-size: 12px;
+  color: #d7ccea;
+}
+.race-controls button {
+  min-width: 90px;
+}
+.race-controls input.race-slider {
+  margin: 0;
+  padding: 0;
+  flex: 1 1 60%;
+  border: none;
+  background: none;
+  min-width: 0;
+  accent-color: var(--accent);
+  height: 42px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* Stacked monthly ribbons */
+.flow {
+  --accent: #9fe5dc;
+}
+.flow-switch {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 1.7vh;
+}
+.flow-switch:empty {
+  display: none;
+}
+.flow-switch .discovery-action {
+  padding: 7px 18px;
+  font-size: 13px;
+}
+.flow-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: min(29vh, 277px);
+  position: relative;
+  isolation: isolate;
+  margin: 2vh auto 0;
+}
+.flow-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: calc(100% - 32px);
+  border-radius: 9px;
+  z-index: -1;
+  background: #ffffff0e;
+}
+.flow-chart path {
+  transition: opacity 0.22s;
+}
+.story .flow-month {
+  align-items: end;
+  padding-bottom: 5px;
+  justify-content: center;
+  min-width: 0;
+  font-size: 12px;
+  color: #ccc1e5;
+  font-weight: 600;
+}
+.story .flow-month[aria-pressed='true'] {
+  color: white;
+}
+.flow-month:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.flow-marker {
+  position: absolute;
+  top: 0;
+  bottom: 32px;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 7px #251839;
+  pointer-events: none;
+  transition: left 0.22s;
+}
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: center;
+  margin-top: 1vh;
+}
+.story .flow-key {
+  gap: 6px;
+  padding: 6px;
+  max-width: 40%;
+  border-radius: 6px;
+  color: #dfd9ed;
+  font-size: clamp(11px, 1.1vw, 15px);
+}
+.story .flow-key[aria-pressed='true'] {
+  background: #ffffff20;
+}
+.flow-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.flow-key span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flow-note {
+  font-size: 12px;
+  margin-top: 1.3vh;
+  color: #b9b2ce;
+}
+.arrived .flow-chart svg {
+  animation: open-chart 0.95s 0.23s both;
+}
+@keyframes open-chart {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Playtime-weighted mosaic */
+.mosaic {
+  --accent: #edbcff;
+}
+.mosaic .story-title {
+  font-size: min(10vw, 8.5vh, 98px);
+}
+.quilt {
+  display: block;
+  width: min(100%, 80vh, 850px);
+  height: auto;
+  cursor: crosshair;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #ffffff25;
+  margin: 2.3vh auto 0;
+}
+.quilt-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 1.7vh;
+}
+.quilt-status {
+  color: #c9c2dc;
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  .winners {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .story .winner {
+    height: min(12vh, 105px);
+    padding: 6px;
+  }
+  .winner-month,
+  .winner-time {
+    font-size: 11px;
+  }
+  .winner-month {
+    font:
+      600 10px Inter,
+      sans-serif;
+  }
+  .trait {
+    flex-basis: 45%;
+  }
+  .trait strong {
+    font-size: 36px;
+  }
+  .trait {
+    padding: 1vh 0;
+  }
+  .discovery .story-title {
+    font-size: min(13vw, 10vh);
+  }
+  .monthly-winners .story-title,
+  .flow .story-title {
+    font-size: 10vw;
+  }
+  .discovery .story-copy {
+    font-size: 14px;
+  }
+  .flow-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .story .flow-key {
+    max-width: 100%;
+    padding: 6px 3px;
+    font-size: 12px;
+  }
+  .flow-key strong {
+    margin-left: auto;
+  }
+  .flow-chart {
+    height: 25vh;
+  }
+  .flow-note {
+    font-size: 11px;
+  }
+  .race-row {
+    grid-template-columns: 16vw minmax(0, 1fr) 66px;
+  }
+  .race-controls .discovery-action {
+    min-width: 67px;
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 660px) {
+  .discovery {
+    padding: 80px 5vw 62px;
+  }
+  .discovery .story-title {
+    font-size: min(9vw, 8vh);
+    margin-top: 5px;
+  }
+  .discovery .story-copy {
+    margin-top: 8px;
+  }
+  .winners,
+  .traits,
+  .duel {
+    margin-top: 12px;
+  }
+  .story .winner {
+    height: 10.5vh;
+  }
+  .flow-chart {
+    height: 21vh;
+  }
+  .flow-legend,
+  .flow-switch,
+  .flow-chart,
+  .flow-note {
+    margin-top: 5px;
+  }
+  .quilt {
+    width: min(100%, 63vh);
+  }
+  .race-track {
+    height: min(calc(var(--count) * 7vh), 280px);
+    margin-block: 1.5vh;
+  }
+}
+@media (max-height: 520px) {
+  .discovery {
+    padding: 68px 5vw 50px;
+  }
+  .discovery .story-kicker {
+    display: none;
+  }
+  .discovery .story-title {
+    font-size: 8vh;
+  }
+  .discovery .story-copy {
+    font-size: 13px;
+  }
+  .story .winner {
+    height: 14vh;
+    padding: 5px;
+  }
+  .winners {
+    gap: 5px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .winner strong {
+    font-size: 12px;
+  }
+  .winner-month {
+    font-size: 12px;
+  }
+  .winner-time {
+    display: none;
+  }
+  .flow .story-title {
+    font-size: 6vh;
+    margin-top: 0;
+  }
+  .flow-switch .discovery-action {
+    padding: 4px 10px;
+  }
+  .flow-note {
+    display: none;
+  }
+  .story .flow-key {
+    font-size: 11px;
+    padding: 3px;
+  }
+  .flow-legend {
+    display: flex;
+    gap: 3px 7px;
+  }
+  .quilt {
+    width: 50vh;
+    margin-top: 7px;
+  }
+  .quilt-actions {
+    margin-top: 6px;
+  }
+  .quilt-actions .discovery-action {
+    padding: 7px 10px;
+  }
+  .race-controls .discovery-action {
+    padding: 6px 12px;
+  }
+  .race-info {
+    gap: 3px;
+  }
+  .race-info span {
+    font-size: 12px;
+  }
+  .race-row strong {
+    font-size: 12px;
+  }
+  .trait {
+    padding: 0;
+  }
+  .trait strong {
+    font-size: 28px;
+  }
+  .traits {
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  .trait {
+    flex-basis: 30%;
+    font-size: 12px;
+  }
+  .competitor {
+    min-height: 31vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discovery * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.story .quilt-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.story-page.arrived .story-content button:disabled {
+  pointer-events: none;
+}

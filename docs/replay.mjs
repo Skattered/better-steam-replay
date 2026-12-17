@@ -1,3 +1,4 @@
+import { libraryFrom } from './insights.mjs'
 const steamBase = 76561197960265728n
 const api = 'https://api.steampowered.com/ISaleFeatureService/GetUserYearInReview/v1/'
 const badLink = 'Paste a Steam Replay share link like s.team/y26/… or the full Steam Store Replay URL.'
@@ -150,7 +151,7 @@ export function parseReplay(text, expected) {
     .filter((p) => p.percent > 0 && p.percent <= 100)
     .sort((a, b) => b.percent - a.percent)
 
-  return {
+  const replay = {
     year,
     seconds,
     games,
@@ -167,6 +168,8 @@ export function parseReplay(text, expected) {
     sessions: count(total.total_sessions),
     devices: platformSessions(total),
   }
+  replay.library = libraryFrom(data, replay, platformKeys)
+  return replay
 }
 
 export const number = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })
