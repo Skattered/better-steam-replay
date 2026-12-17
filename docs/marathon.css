@@ -1,0 +1,275 @@
+.story[data-chapter='story-time'] {
+  --accent: #ffce82;
+}
+.story-backlog {
+  padding: 86px 5vw 72px;
+}
+.marathon {
+  width: min(100%, 940px);
+  height: min(800px, calc(100dvh - 158px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  --gap: clamp(8px, 1.65vh, 18px);
+}
+.marathon .story-number {
+  font-size: min(15vw, 11vh, 116px);
+  margin: 4px auto;
+}
+.marathon .story-kicker {
+  font-size: clamp(10px, 1.5vh, 14px);
+  letter-spacing: 0.15em;
+}
+.marathon-question {
+  margin-bottom: var(--gap);
+  font-size: clamp(14px, 2vh, 20px);
+  font-weight: 600;
+}
+.marathon-score,
+.marathon-meter {
+  width: min(100%, 700px);
+}
+.marathon-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.marathon-score b {
+  font-size: 1.25em;
+  color: #92edd8;
+}
+.marathon-score .remaining {
+  color: var(--accent);
+}
+.marathon-meter {
+  height: 6px;
+  background: #ffffff21;
+  margin: 8px 0 var(--gap);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.marathon-meter div {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.17s linear;
+}
+.marathon-shelf {
+  width: 100%;
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(4px, 0.8vw, 10px);
+  align-content: center;
+  justify-content: center;
+  min-height: 0;
+  --cover: 0px;
+}
+.story .marathon-cover {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: var(--cover);
+  height: calc(var(--cover) * 1.5);
+  color: white;
+  background: linear-gradient(145deg, #514079, #251f44);
+  border-radius: 5px;
+  opacity: 0;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #07051cb0;
+  transition: opacity 0.2s ease-in;
+}
+.marathon-cover > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  text-align: center;
+  padding: 3px;
+  font-size: clamp(8px, calc(var(--cover) * 0.14), 18px);
+  overflow-wrap: anywhere;
+}
+.marathon-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+.marathon-cover img.loaded,
+.story .marathon-cover.revealed {
+  opacity: 1;
+}
+.story .marathon-cover:disabled {
+  pointer-events: none;
+}
+.story .marathon-cover[aria-pressed],
+.story .marathon-cover:hover {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 16px #ffb5585e;
+}
+.marathon-cover.partial b {
+  position: absolute;
+  inset: auto 0 0;
+  color: #ffdb92;
+  background: #09081de8;
+  padding: 6% 0;
+  border-radius: 0 0 5px 5px;
+  font-size: clamp(9px, calc(var(--cover) * 0.22), 25px);
+}
+.marathon-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: var(--gap) 0;
+  min-height: clamp(52px, 7vh, 76px);
+  width: 100%;
+  font-size: clamp(13px, 1.2vw, 17px);
+  color: #dad3f2;
+}
+.marathon-info strong {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: white;
+  font-size: clamp(17px, 2.1vw, 28px);
+  letter-spacing: -0.035em;
+}
+.marathon-info span {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.marathon-controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.story .marathon-controls button {
+  font-weight: 650;
+  font-size: 14px;
+  justify-content: center;
+  padding: 12px 20px;
+  border: 1px solid #ffffff45;
+  border-radius: 10px;
+  background: #14102b;
+}
+.story .marathon-controls .marathon-shuffle {
+  background: #ffe0af;
+  color: #241632;
+}
+.story .marathon-controls .marathon-shuffle:hover {
+  background: white;
+}
+.marathon-reveal:disabled {
+  display: none;
+}
+.marathon-credit {
+  color: #b6accd;
+  margin: var(--gap) 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.marathon-credit a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 680px) {
+  .marathon-credit {
+    max-width: 300px;
+  }
+  .story .marathon-controls button {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .marathon-info {
+    min-height: 66px;
+  }
+  .marathon-info strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    text-wrap: balance;
+  }
+}
+@media (max-height: 550px) {
+  .story-backlog {
+    padding: 72px 4vw 48px;
+  }
+  .marathon {
+    height: calc(100dvh - 120px);
+    --gap: 4px;
+    display: grid;
+    grid-template-columns: 46% 52%;
+    column-gap: 2%;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+  }
+  .playtime-heading,
+  .marathon-question,
+  .marathon-score,
+  .marathon-meter,
+  .marathon-info,
+  .marathon-controls {
+    grid-column: 1;
+  }
+  .marathon .story-number {
+    font-size: min(8vw, 11vh);
+  }
+  .marathon .story-kicker {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .marathon-question {
+    font-size: 12px;
+  }
+
+  .marathon-shelf {
+    grid-column: 2;
+    grid-row: 1/7;
+    height: 100%;
+    gap: 4px;
+  }
+  .marathon-info {
+    min-height: 0;
+    margin: 0;
+    line-height: 1.1;
+    font-size: 12px;
+  }
+  .marathon-info strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 16px;
+  }
+  .marathon-credit {
+    grid-column: 1/-1;
+    max-width: none;
+    font-size: 10px;
+  }
+  .story .marathon-controls button {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story .marathon-cover,
+  .marathon-cover img,
+  .marathon-meter div {
+    transition: none;
+  }
+}

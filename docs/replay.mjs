@@ -1,3 +1,4 @@
+import { libraryFrom } from './insights.mjs'
 const steamBase = 76561197960265728n
 const api = 'https://api.steampowered.com/ISaleFeatureService/GetUserYearInReview/v1/'
 const badLink = 'Paste a Steam Replay share link like s.team/y26/… or the full Steam Store Replay URL.'
@@ -60,9 +61,8 @@ function count(n) {
 function list(value) {
   return Array.isArray(value) ? value : []
 }
-function gameCount(summary, details) {
-  const ids = new Set([...list(summary), ...list(details)].map((g) => count(g?.appid)).filter(Boolean))
-  return ids.size || null
+function gameIds(summary, details) {
+  return new Set([...list(summary), ...list(details)].map((g) => count(g?.appid)).filter(Boolean))
 }
 
 const platformKeys = {
@@ -71,6 +71,13 @@ const platformKeys = {
   macos: 'macOS',
   linux: 'Linux',
   steam_machine: 'Steam Machine',
+}
+
+function platformSessions(stats) {
+  return Object.entries(platformKeys)
+    .map(([key, name]) => ({ name, sessions: count(stats?.[key + '_sessions']) }))
+    .filter((platform) => platform.sessions > 0)
+    .sort((a, b) => b.sessions - a.sessions)
 }
 
 export function parseReplay(text, expected) {
@@ -99,24 +106,38 @@ export function parseReplay(text, expected) {
       'This JSON belongs to a different account or year. Check your link or clear it to import the JSON alone.',
     )
   }
-  // Only the detailed games have exact times. The summary covers the full library.
+  // The annual ranking has exact times. Keep the monthly breakdown for each ranked game.
   const games = list(data.games)
     .map((game) => ({
       id: count(game?.appid),
       seconds: count(game?.stats?.total_playtime_seconds),
+      sessions: count(game?.stats?.total_sessions),
+      devices: platformSessions(game?.stats),
+      firstPlayed: count(game?.rtime_first_played),
+      runStart: count(game?.playtime_streak?.rtime_start),
+      bestRun: count(game?.playtime_streak?.longest_consecutive_days),
+      monthly: Array(12).fill(null),
     }))
     .filter((g) => g.id && g.seconds != null)
     .sort((a, b) => b.seconds - a.seconds)
 
+  const playedIds = gameIds(data.game_summary, data.games)
+  const ranked = new Map(games.map((game) => [game.id, game]))
   const months = Array(12).fill(null)
   for (const entry of list(data.months)) {
     const date = new Date(entry?.rtime_month * 1000)
     const time = count(entry?.stats?.total_playtime_seconds)
     if (date.getUTCFullYear() !== year || time === null) continue
+    const monthIds = gameIds(entry.game_summary, entry.appid)
+    for (const id of monthIds) playedIds.add(id)
+    for (const detail of list(entry.appid)) {
+      const game = ranked.get(detail?.appid)
+      if (game) game.monthly[date.getUTCMonth()] = count(detail?.stats?.total_playtime_seconds)
+    }
     months[date.getUTCMonth()] = {
       seconds: time,
       sessions: count(entry.stats.total_sessions),
-      games: gameCount(entry.game_summary, entry.appid),
+      games: monthIds.size || null,
     }
   }
 
@@ -130,17 +151,25 @@ export function parseReplay(text, expected) {
     .filter((p) => p.percent > 0 && p.percent <= 100)
     .sort((a, b) => b.percent - a.percent)
 
-  return {
+  const replay = {
     year,
     seconds,
     games,
     platforms,
     months,
-    gameCount: gameCount(data.game_summary, data.games),
+    playedIds: [...playedIds],
+    gameCount: playedIds.size || null,
     achievements: count(data.summary_stats?.total_achievements),
     streak: count(data.playtime_streak?.longest_consecutive_days),
+    streakStart: count(data.playtime_streak?.rtime_start),
+    streakGames: gameIds(data.playtime_streak?.streak_games).size || null,
+    rare: count(data.summary_stats?.total_rare_achievements),
+    achievementGames: count(data.summary_stats?.total_games_with_achievements),
     sessions: count(total.total_sessions),
+    devices: platformSessions(total),
   }
+  replay.library = libraryFrom(data, replay, platformKeys)
+  return replay
 }
 
 export const number = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 1 })

@@ -1,10 +1,14 @@
+import { lookup } from './catalog.mjs'
+import { loadReplay } from './import.mjs'
 import './icons.mjs'
-import { render, themes } from './card.mjs?v=2'
-import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=2'
+import { playStory } from './story.mjs?v=7'
+import { render, themes } from './card.mjs?v=7'
+import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=7'
 
 const $ = (id) => document.getElementById(id)
 const sample = {
   year: 2026,
+  playedIds: [1245620, 1086940, 1091500, 1145350, 413150],
   seconds: 1184 * 3600,
   gameCount: 47,
   achievements: 326,
@@ -181,52 +185,103 @@ $('json').oninput = () => {
   $('data-error').textContent = ''
 }
 
-async function resolveNames(games) {
+async function resolveNames(replay) {
+  const games = [...replay.library.games, ...replay.games]
   if (!games.length) return
-  const response = await fetch('assets/titles.json.gz')
-  if (!response.ok) throw Error('Catalog unavailable')
-  // Some static hosts add Content-Encoding for compressed files.
-  const blob = await response.blob()
-  const compressed = new Uint8Array(await blob.slice(0, 1).arrayBuffer())[0] === 31
-  const stream = compressed ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob.stream()
-  const names = await new Response(stream).json()
-  for (const game of games) game.name = names[game.id] || 'App ' + game.id
+  const [names, genres] = await Promise.all([
+    lookup('titles').catch(() => null),
+    lookup('genres').catch(() => ({})),
+  ])
+  for (const game of games) {
+    game.name = names?.[game.id] || 'App ' + game.id
+    game.genre = genres[game.id]
+  }
+  // Some demos have no library image. Only borrow the parent game's art
+  // when its name has one unambiguous match in the local catalog.
+  const parents = new Map()
+  const parentName = (game) =>
+    game.name
+      .replace(/\s+(?:[-–—:]\s*)?(?:demo|playtest)$/i, '')
+      .trim()
+      .toLowerCase()
+  const demos = replay.library.games.filter((g) => g.demo && parentName(g) !== g.name.toLowerCase())
+  for (const g of demos) parents.set(parentName(g), null)
+  if (names && parents.size) {
+    for (const id in names) {
+      const name = names[id].toLowerCase()
+      if (parents.has(name)) parents.set(name, parents.get(name) === null ? Number(id) : false)
+    }
+    for (const g of demos) g.artId = parents.get(parentName(g)) || g.id
+    const artById = new Map(demos.map((g) => [g.id, g.artId]))
+    for (const g of replay.games) g.artId = artById.get(g.id)
+  }
+  if (!names)
+    $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
 }
 
-$('generate').onclick = async () => {
-  const expected = checkLink(!!$('link').value)
-  if ($('link').value && !expected) return $('link').focus()
-  let parsed
-  try {
-    parsed = parseReplay($('json').value, expected)
-  } catch (error) {
-    $('data-error').textContent = error.message
-    return $('json').focus()
-  }
-  $('data-error').textContent = ''
-  $('generate').disabled = true
-  $('generate').lastChild.textContent = 'Loading game titles…'
-  $('json').readOnly = $('link').readOnly = true
-  $('notice').textContent = ''
-  try {
-    await resolveNames(parsed.games)
-  } catch {
-    for (const game of parsed.games) game.name = 'App ' + game.id
-    $('notice').textContent = 'Title lookup unavailable. You can edit game names under Customize.'
-  }
-  $('json').readOnly = $('link').readOnly = false
-  $('generate').disabled = false
-  $('generate').lastChild.textContent = 'Generate recap'
-  data = parsed
-  $('badge').textContent = 'Your data'
-  $('json').value = ''
-  $('titles').open = data.games.slice(0, 5).some((g) => g.name === 'App ' + g.id)
-  editors()
-  summary()
-  tab(true)
-  draw()
-  if (matchMedia('(max-width:850px)').matches) $('preview-label').scrollIntoView({ block: 'start' })
+const endpoint = document.documentElement.dataset.replayApi
+const automatic = Boolean(endpoint)
+$('load').hidden = !automatic
+$('manual').open = !automatic
+$('automatic-help').hidden = $('fallback-help').hidden = !automatic
+$('manual-help').hidden = $('copy-help').hidden = automatic
+if (automatic) $('privacy').textContent = 'Public data via Cloudflare. No Replay saved.'
+
+let busy = false
+function setBusy(value, source) {
+  busy = value
+  $('generate').disabled = $('load').disabled = value
+  $('json').readOnly = $('link').readOnly = value
+  $('replay-form').setAttribute('aria-busy', value)
+  $('load').querySelector('span').textContent = value && source === 'link' ? 'Loading…' : 'Load Replay'
+  $('generate').querySelector('span').textContent =
+    value && source === 'json' ? 'Generating…' : 'Generate recap'
+  $('import-status').textContent = value ? 'Loading Replay…' : ''
 }
+
+async function importReplay(source) {
+  if (busy) return
+  const viaLink = source === 'link'
+  const expected = checkLink(viaLink || !!$('link').value)
+  if (!expected && (viaLink || $('link').value)) return $('link').focus()
+  $('data-error').textContent = ''
+  $('notice').textContent = ''
+  setBusy(true, source)
+  try {
+    const text = viaLink ? await loadReplay(endpoint, expected) : $('json').value
+    const parsed = parseReplay(text, expected)
+    $('import-status').textContent = 'Loading game titles…'
+    await resolveNames(parsed)
+    data = parsed
+    $('badge').textContent = 'Your data'
+    $('json').value = ''
+    $('titles').open = data.games.slice(0, 5).some((g) => g.name === 'App ' + g.id)
+    editors()
+    summary()
+    tab(true)
+    draw()
+  } catch (error) {
+    if (!viaLink) $('manual').open = true
+    $(viaLink ? 'link-error' : 'data-error').textContent = error.message
+    return
+  } finally {
+    setBusy(false, source)
+  }
+  await openStory()
+}
+
+$('replay-form').onsubmit = (event) => {
+  event.preventDefault()
+  if (automatic) importReplay('link')
+  else if (checkLink(true)) $('api').focus()
+}
+$('generate').onclick = () => importReplay('json')
+
+async function openStory() {
+  await ready
+  if (!document.querySelector('dialog[open]')) playStory(data, card)
+}
+$('play-story').onclick = openStory
 
 async function png() {
   await ready

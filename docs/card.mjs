@@ -1,4 +1,4 @@
-import { hours, number, share, monthNames } from './replay.mjs?v=2'
+import { hours, number, share, monthNames } from './replay.mjs?v=7'
 
 export const themes = [
   {
@@ -84,7 +84,7 @@ const sprites = {
   sessions: ['  aaa  ', ' a   a ', 'a  w  a', 'a  ww a', 'a     a', ' a   a ', '  aaa  '],
 }
 
-function sprite(ctx, key, cx, cy, color, unit = 2) {
+export function sprite(ctx, key, cx, cy, color, unit = 2) {
   const grid = sprites[key]
   const colors = { a: color, w: key === 'flame' ? '#ffdf78' : '#fff8e1', m: '#d98c35' }
   grid.forEach((row, y) =>
