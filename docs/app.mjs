@@ -1,7 +1,7 @@
 import { lookup } from './catalog.mjs'
 import { loadReplay } from './import.mjs'
 import './icons.mjs'
-import { playStory } from './story.mjs?v=7'
+import { playStory } from './story.mjs?v=8'
 import { render, themes } from './card.mjs?v=7'
 import { replayLink, parseReplay, number, monthNames, share } from './replay.mjs?v=7'
 

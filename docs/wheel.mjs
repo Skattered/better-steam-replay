@@ -1,62 +1,46 @@
-// Separate gesture detection from animation timing. Continuous ticks stay
-// together, but a strong new push can interrupt a low-speed momentum tail.
-export function wheelSteps() {
+// A Mac trackpad can continue sending wheel events long after finger release.
+// Never schedule a pane change. Only a live gesture can advance the story.
+export function wheelNavigation(step, fadeMs) {
   let lastEvent = -Infinity
   let lastMotion = -Infinity
-  let lastPush = null
+  let readyAt = -Infinity
+  let consumed = false
   let travel = 0
-  let direction = 0
 
-  return (delta, now) => {
-    if (!delta) return 0
+  return (delta, now, momentum, deliveredAt = now) => {
+    // Browsers with WheelEvent.momentum identify the entire inertial phase,
+    // including late spikes, direction changes and gaps in delivery.
+    if (momentum) {
+      travel = 0
+      consumed = false
+      return
+    }
+    if (!delta) return
+
     const size = Math.abs(delta)
     const quiet = now - lastEvent >= 190
-    const settled = lastMotion < lastEvent && now - lastMotion >= 110 && size >= 3
-    const freshPush = lastPush != null && lastPush < lastEvent && size >= 24 && now - lastPush >= 120
-    const reverse = size >= 24 && Math.sign(delta) !== direction
-
+    // Some trackpads keep sending tiny ticks even as the next swipe begins.
+    // Ignore that noise without depending on the pointer changing targets.
+    const settled = now - lastMotion >= 130 && lastMotion < lastEvent && size >= 3
     lastEvent = now
     if (size >= 3) lastMotion = now
-    if (quiet || settled || reverse) lastPush = null
-    if (size >= 24) lastPush = now
 
-    if (direction && !quiet && !settled && !freshPush && !reverse) return 0
-    if (direction || quiet || travel * delta < 0) travel = 0
-    direction = 0
+    if (quiet || settled) {
+      travel = 0
+      consumed = false
+    }
+    if (consumed) return
+    if (travel * delta < 0) travel = 0
     travel += delta
-    if (Math.abs(travel) < 8) return 0
-    direction = Math.sign(travel)
-    return direction
-  }
-}
+    if (Math.abs(travel) < 8) return
 
-// Remember at most one follow-up. Momentum never starts or extends this timer.
-export function wheelNavigation(step, fadeMs) {
-  const gesture = wheelSteps()
-  let timer,
-    pending = 0
-
-  function advance(direction) {
-    if (!step(direction) || !fadeMs) return
-    timer = setTimeout(() => {
-      timer = undefined
-      const next = pending
-      pending = 0
-      if (next) advance(next)
-    }, fadeMs)
-  }
-
-  return {
-    scroll(delta, now) {
-      const direction = gesture(delta, now)
-      if (!direction) return
-      if (timer !== undefined) pending = direction
-      else advance(direction)
-    },
-    cancel() {
-      clearTimeout(timer)
-      timer = undefined
-      pending = 0
-    },
+    // A burst that began during a fade cannot spill into the next pane.
+    const direction = Math.sign(travel)
+    travel = 0
+    consumed = true
+    if (now < readyAt) return
+    // If rendering delayed delivery, the visible fade only starts now.
+    if (step(direction)) readyAt = Math.max(now, deliveredAt) + fadeMs
+    else consumed = false // Allow an immediate reversal at either end.
   }
 }

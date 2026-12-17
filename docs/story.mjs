@@ -2,7 +2,7 @@ import { analyze } from './insights.mjs'
 import { addProfile, addFinish, addWinners, addObsession, addComeback } from './discoveries.mjs'
 import { addFlow, addRace } from './charts.mjs'
 import { addMosaic } from './mosaic.mjs'
-import { wheelNavigation } from './wheel.mjs'
+import { wheelNavigation } from './wheel.mjs?v=8'
 import { marathon } from './marathon.mjs'
 import { autoFrame } from './framing.mjs'
 import { duration, gameMoments, streakDetails } from './moments.mjs'
@@ -329,7 +329,8 @@ function chapters(data, card, finish, go, framing, backlog, reduced) {
   return pages
 }
 
-function bindGestures(dialog, wheel, step) {
+function bindGestures(dialog, step, reduced) {
+  const wheel = wheelNavigation(step, reduced.matches ? 0 : 680)
   // Keep the listener on a stable target as the pane under the cursor becomes inert.
   const controller = new AbortController()
   window.addEventListener(
@@ -338,8 +339,8 @@ function bindGestures(dialog, wheel, step) {
       if (!dialog.open || event.ctrlKey || event.metaKey) return
       event.preventDefault()
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? dialog.clientHeight : 1
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
-      wheel.scroll(event.deltaY * unit, event.timeStamp)
+      if (!event.momentum && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
+      wheel(event.deltaY * unit, event.timeStamp, event.momentum, performance.now())
     },
     { capture: true, passive: false, signal: controller.signal },
   )
@@ -425,9 +426,7 @@ export function playStory(data, card) {
     }
     frame(start)
   }
-  const wheel = wheelNavigation((direction) => go(active + direction, true), reduced.matches ? 0 : 680)
-  function go(index, fromWheel = false) {
-    if (!fromWheel) wheel.cancel()
+  function go(index) {
     const target = Math.max(0, Math.min(last, index))
     if (closing || target === active) return false
     pages[active]?.leave?.()
@@ -457,7 +456,6 @@ export function playStory(data, card) {
   function finish() {
     if (closing) return
     closing = true
-    wheel.cancel()
     dialog.classList.add('leaving')
     setTimeout(() => dialog.close(), reduced.matches ? 0 : 360)
   }
@@ -466,7 +464,6 @@ export function playStory(data, card) {
     finish()
   }
   dialog.onclose = () => {
-    wheel.cancel()
     pages[active]?.leave?.()
     sky.stop()
     framing.stop()
@@ -493,6 +490,6 @@ export function playStory(data, card) {
       if (!e.repeat) go(keys[e.key])
     }
   }
-  bindGestures(dialog, wheel, (direction) => go(active + direction))
+  bindGestures(dialog, (direction) => go(active + direction), reduced)
   go(0)
 }
